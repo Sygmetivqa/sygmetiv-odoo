@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Sygmetiv Sales',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Sales/Sales',
     'summary': 'Sygmetiv sales dashboard, quotation approval, CRM and sales reports',
     'license': 'LGPL-3',
@@ -18,7 +18,12 @@
         'security/sale_approval_security.xml',
         'security/ir.model.access.csv',
         'data/mail_template_data.xml',
+        'data/proposal_sequence.xml',
+        'data/proposal_content.xml',
+        'report/proposal_report.xml',
         'views/sale_order_views.xml',
+        'views/proposal_views.xml',
+        'views/proposal_wizard_views.xml',
         'views/sales_dashboard_views.xml',
         'views/menus.xml',
     ],

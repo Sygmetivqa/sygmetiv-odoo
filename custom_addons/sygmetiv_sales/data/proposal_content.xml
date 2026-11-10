@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="proposal_config_default" model="sygmetiv.proposal.config">
+        <field name="report_title">Odoo Implementation Proposal</field>
+        <field name="contents_title">Contents</field>
+        <field name="closing_body"><![CDATA[Thanks again for giving us an opportunity to offer our services to your business.
+
+We wish you good luck with the proposal and sincerely aspire for a long-standing and mutually beneficial association.
+
+Sincerely,
+Sygmetiv Business Solutions WLL]]></field>
+    </record>
+
+    <record id="proposal_section_executive" model="sygmetiv.proposal.section">
+        <field name="name">EXECUTIVE SUMMARY</field>
+        <field name="code">executive_summary</field>
+        <field name="number">1</field>
+        <field name="sequence">10</field>
+        <field name="toc_level">1</field>
+        <field name="kind">html</field>
+        <field name="body"><![CDATA[The following proposal was uniquely crafted for {{client}}
+
+We believe our proposal will provide a complete solution which will culminate in highly successful results for your business.
+
+Sygmetiv Business Solutions WLL is comprised of a Technology driven professionals with extensive experience in IT Solutions.]]></field>
+    </record>
+
+    <record id="proposal_section_why" model="sygmetiv.proposal.section">
+        <field name="name">Why choose us</field>
+        <field name="code">why_choose_us</field>
+        <field name="sequence">20</field>
+        <field name="toc_level">2</field>
+        <field name="kind">html</field>
+        <field name="body"><![CDATA[Sygmetiv Business Solutions WLL is a prominent IT-BPM company based in Qatar, Saudi Arabia and India, with an experienced IT industrial team, we offer our innovative services by creating values to the customer's needs and by delivering superior services and solutions. The team is set best out in market for developing your entity.
+
+We provide better services at unbeatable prices and quick hands-on support for all our customers. We also like to work in a systematic manner, keeping deadlines in mind. We assist them to achieve their highest potential by providing our committed and experienced specialists and thus by being a great business partner for them.
+
+Moreover, trust in our strength and turning challenges into opportunities makes us the best. So, we intend to take our customers to a new level of success by helping them to grow their business with better technology and solutions. Now we know the market and the client requirement, our talented team give them the best result by offering unique and customized solutions backed by data driven analysis and broad research.]]></field>
+    </record>
+
+    <record id="proposal_section_scope" model="sygmetiv.proposal.section">
+        <field name="name">Project Scope</field>
+        <field name="code">project_scope</field>
+        <field name="number">2</field>
+        <field name="sequence">30</field>
+        <field name="toc_level">1</field>
+        <field name="kind">html</field>
+        <field name="body"><![CDATA[This project aims to implement Odoo ERP Enterprise Edition to digitalize and streamline the organization's business processes, improve the visibility of business activities, and provide better control over day-to-day operations.
+
+The scope includes the implementation of {{modules}} modules using standard Odoo features. The system will help manage business transactions, maintain accurate records, track activities, and provide relevant information and reports to support the organization's operational and business requirements.]]></field>
+    </record>
+
+    <record id="proposal_section_modules" model="sygmetiv.proposal.section">
+        <field name="name">Modules Included</field>
+        <field name="code">modules</field>
+        <field name="number">3</field>
+        <field name="sequence">40</field>
+        <field name="toc_level">1</field>
+        <field name="kind">modules</field>
+        <field name="body"><![CDATA[We Sygmetiv Business Solutions WLL propose Odoo ERP Enterprise Version with the below mentioned Modules with Default Features]]></field>
+        <field name="footnote"><![CDATA[All modules will be implemented strictly using standard Odoo Enterprise features without any customization.]]></field>
+    </record>
+
+    <record id="proposal_section_methodology" model="sygmetiv.proposal.section">
+        <field name="name">Implementation Methodology</field>
+        <field name="code">methodology</field>
+        <field name="number">4</field>
+        <field name="sequence">50</field>
+        <field name="toc_level">1</field>
+        <field name="kind">phases</field>
+    </record>
+    <record id="proposal_line_phase_1" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_methodology"/>
+        <field name="sequence">1</field>
+        <field name="name">Phase 1 – Requirement Study</field>
+    </record>
+    <record id="proposal_line_phase_2" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_methodology"/>
+        <field name="sequence">2</field>
+        <field name="name">Phase 2 – System Configuration</field>
+    </record>
+    <record id="proposal_line_phase_3" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_methodology"/>
+        <field name="sequence">3</field>
+        <field name="name">Phase 3 – Testing &amp; Training</field>
+    </record>
+    <record id="proposal_line_phase_4" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_methodology"/>
+        <field name="sequence">4</field>
+        <field name="name">Phase 4 – Go-Live</field>
+    </record>
+
+    <record id="proposal_section_our" model="sygmetiv.proposal.section">
+        <field name="name">Our Responsibility</field>
+        <field name="code">our_responsibility</field>
+        <field name="number">5</field>
+        <field name="sequence">60</field>
+        <field name="toc_level">1</field>
+        <field name="kind">bullets</field>
+    </record>
+    <record id="proposal_line_our_1" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_our"/>
+        <field name="sequence">1</field>
+        <field name="name">Scope definition and preparation of requirements specification document.</field>
+    </record>
+    <record id="proposal_line_our_2" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_our"/>
+        <field name="sequence">2</field>
+        <field name="name">Development of test strategies and test plans.</field>
+    </record>
+    <record id="proposal_line_our_3" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_our"/>
+        <field name="sequence">3</field>
+        <field name="name">Implementation and testing.</field>
+    </record>
+
+    <record id="proposal_section_client" model="sygmetiv.proposal.section">
+        <field name="name">Client Responsibility</field>
+        <field name="code">client_responsibility</field>
+        <field name="number">6</field>
+        <field name="sequence">70</field>
+        <field name="toc_level">1</field>
+        <field name="kind">bullets</field>
+    </record>
+    <record id="proposal_line_client_1" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_client"/>
+        <field name="sequence">1</field>
+        <field name="name">A person knowledgeable of the project should be assigned from the client side to act as the primary contact for any sort of communication between Sygmetiv and the client. This resource should be responsible for helping the Sygmetiv system analyst during the requirement analysis and other phases for clarifications required during the project's Lifecycle.</field>
+    </record>
+    <record id="proposal_line_client_2" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_client"/>
+        <field name="sequence">2</field>
+        <field name="name">Any clarification required throughout the development life cycle needs to be clarified by the Client Event booking within a maximum of 2 working days for timely delivery of the product.</field>
+    </record>
+    <record id="proposal_line_client_3" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_client"/>
+        <field name="sequence">3</field>
+        <field name="name">Filtered data should be provided by client in the required format template supplied by us.</field>
+    </record>
+    <record id="proposal_line_client_4" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_client"/>
+        <field name="sequence">4</field>
+        <field name="name">Set up the environment for the product deployment.</field>
+    </record>
+    <record id="proposal_line_client_5" model="sygmetiv.proposal.section.line">
+        <field name="section_id" ref="proposal_section_client"/>
+        <field name="sequence">5</field>
+        <field name="name">Set up a team for User acceptance testing and perform the same within the defined period.</field>
+    </record>
+
+    <record id="proposal_section_pricing" model="sygmetiv.proposal.section">
+        <field name="name">Pricing</field>
+        <field name="code">pricing</field>
+        <field name="number">7</field>
+        <field name="sequence">80</field>
+        <field name="toc_level">1</field>
+        <field name="kind">pricing</field>
+    </record>
+
+    <record id="proposal_section_terms" model="sygmetiv.proposal.section">
+        <field name="name">Terms and Conditions</field>
+        <field name="code">terms</field>
+        <field name="number">8</field>
+        <field name="sequence">90</field>
+        <field name="toc_level">1</field>
+        <field name="kind">terms</field>
+    </record>
+
+    <record id="proposal_section_approval" model="sygmetiv.proposal.section">
+        <field name="name">Approval from the Client</field>
+        <field name="code">approval</field>
+        <field name="number">9</field>
+        <field name="sequence">100</field>
+        <field name="toc_level">1</field>
+        <field name="kind">approval</field>
+    </record>
+
+    <record id="proposal_module_sales" model="sygmetiv.proposal.module">
+        <field name="name">Sales Management</field>
+        <field name="short_name">Sales</field>
+        <field name="code">sales</field>
+        <field name="sequence">10</field>
+        <field name="summary">The Sales module will streamline quotation and sales order management from inquiry to invoice.</field>
+    </record>
+    <record id="proposal_module_sales_f1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">1</field>
+        <field name="line_type">feature</field>
+        <field name="name">Quotation creation and management</field>
+    </record>
+    <record id="proposal_module_sales_f2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">2</field>
+        <field name="line_type">feature</field>
+        <field name="name">Sales order confirmation</field>
+    </record>
+    <record id="proposal_module_sales_f3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">3</field>
+        <field name="line_type">feature</field>
+        <field name="name">Customer pricing and payment terms setup</field>
+    </record>
+    <record id="proposal_module_sales_f4" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">4</field>
+        <field name="line_type">feature</field>
+        <field name="name">Automatic invoice generation from sales orders</field>
+    </record>
+    <record id="proposal_module_sales_f5" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">5</field>
+        <field name="line_type">feature</field>
+        <field name="name">Sales order status tracking</field>
+    </record>
+    <record id="proposal_module_sales_f6" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">6</field>
+        <field name="line_type">feature</field>
+        <field name="name">Standard sales reports</field>
+    </record>
+    <record id="proposal_module_sales_b1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">1</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Faster quotation-to-order processing</field>
+    </record>
+    <record id="proposal_module_sales_b2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">2</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Reduced manual errors</field>
+    </record>
+    <record id="proposal_module_sales_b3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_sales"/>
+        <field name="sequence">3</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Improved sales tracking and control</field>
+    </record>
+
+    <record id="proposal_module_purchase" model="sygmetiv.proposal.module">
+        <field name="name">Purchase Management</field>
+        <field name="short_name">Purchase</field>
+        <field name="code">purchase</field>
+        <field name="sequence">20</field>
+        <field name="summary">The Purchase module enables efficient supplier management and purchase control.</field>
+    </record>
+    <record id="proposal_module_purchase_f1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">1</field>
+        <field name="line_type">feature</field>
+        <field name="name">Vendor master management</field>
+    </record>
+    <record id="proposal_module_purchase_f2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">2</field>
+        <field name="line_type">feature</field>
+        <field name="name">Request for Quotation (RFQ) creation</field>
+    </record>
+    <record id="proposal_module_purchase_f3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">3</field>
+        <field name="line_type">feature</field>
+        <field name="name">Purchase order creation and approval</field>
+    </record>
+    <record id="proposal_module_purchase_f4" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">4</field>
+        <field name="line_type">feature</field>
+        <field name="name">Purchase order tracking</field>
+    </record>
+    <record id="proposal_module_purchase_f5" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">5</field>
+        <field name="line_type">feature</field>
+        <field name="name">Vendor bill creation</field>
+    </record>
+    <record id="proposal_module_purchase_f6" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">6</field>
+        <field name="line_type">feature</field>
+        <field name="name">Standard purchase analysis reports</field>
+    </record>
+    <record id="proposal_module_purchase_b1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">1</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Better control over procurement activities</field>
+    </record>
+    <record id="proposal_module_purchase_b2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">2</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Improved vendor coordination</field>
+    </record>
+    <record id="proposal_module_purchase_b3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_purchase"/>
+        <field name="sequence">3</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Transparent purchase tracking</field>
+    </record>
+
+    <record id="proposal_module_inventory" model="sygmetiv.proposal.module">
+        <field name="name">Inventory Management</field>
+        <field name="short_name">Inventory</field>
+        <field name="code">inventory</field>
+        <field name="sequence">30</field>
+        <field name="summary">The Inventory module will help to manage stock movements, availability, and basic warehouse operations efficiently using Odoo’s standard features.</field>
+    </record>
+    <record id="proposal_module_inventory_f1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">1</field>
+        <field name="line_type">feature</field>
+        <field name="name">Product creation and categorization</field>
+    </record>
+    <record id="proposal_module_inventory_f2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">2</field>
+        <field name="line_type">feature</field>
+        <field name="name">Stock receipt (Goods In) and delivery (Goods Out)</field>
+    </record>
+    <record id="proposal_module_inventory_f3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">3</field>
+        <field name="line_type">feature</field>
+        <field name="name">Real-time stock quantity tracking</field>
+    </record>
+    <record id="proposal_module_inventory_f4" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">4</field>
+        <field name="line_type">feature</field>
+        <field name="name">Basic warehouse and location management</field>
+    </record>
+    <record id="proposal_module_inventory_f5" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">5</field>
+        <field name="line_type">feature</field>
+        <field name="name">Inventory valuation (automated)</field>
+    </record>
+    <record id="proposal_module_inventory_f6" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">6</field>
+        <field name="line_type">feature</field>
+        <field name="name">Low stock alerts (reordering rules)</field>
+    </record>
+    <record id="proposal_module_inventory_f7" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">7</field>
+        <field name="line_type">feature</field>
+        <field name="name">Standard inventory reports</field>
+    </record>
+    <record id="proposal_module_inventory_b1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">1</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Accurate stock visibility at all times</field>
+    </record>
+    <record id="proposal_module_inventory_b2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">2</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Reduced stock shortages and overstocking</field>
+    </record>
+    <record id="proposal_module_inventory_b3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_inventory"/>
+        <field name="sequence">3</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Improved inventory control and transparency</field>
+    </record>
+
+    <record id="proposal_module_accounting" model="sygmetiv.proposal.module">
+        <field name="name">Accounting Management</field>
+        <field name="short_name">Accounting</field>
+        <field name="code">accounting</field>
+        <field name="sequence">40</field>
+        <field name="summary">The Accounting module will manage all financial transactions and statutory accounting.</field>
+    </record>
+    <record id="proposal_module_accounting_f1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">1</field>
+        <field name="line_type">feature</field>
+        <field name="name">Chart of Accounts setup</field>
+    </record>
+    <record id="proposal_module_accounting_f2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">2</field>
+        <field name="line_type">feature</field>
+        <field name="name">Customer invoicing and vendor bills</field>
+    </record>
+    <record id="proposal_module_accounting_f3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">3</field>
+        <field name="line_type">feature</field>
+        <field name="name">Payment recording (cash and bank)</field>
+    </record>
+    <record id="proposal_module_accounting_f4" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">4</field>
+        <field name="line_type">feature</field>
+        <field name="name">Bank and cash journal management</field>
+    </record>
+    <record id="proposal_module_accounting_f5" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">5</field>
+        <field name="line_type">feature</field>
+        <field name="name">Accounts receivable and payable tracking</field>
+    </record>
+    <record id="proposal_module_accounting_f6" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">6</field>
+        <field name="line_type">feature</field>
+        <field name="name">Financial reports (Profit &amp; Loss, Balance Sheet, Trial Balance)</field>
+    </record>
+    <record id="proposal_module_accounting_b1" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">1</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Accurate financial tracking</field>
+    </record>
+    <record id="proposal_module_accounting_b2" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">2</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Improved compliance and reporting</field>
+    </record>
+    <record id="proposal_module_accounting_b3" model="sygmetiv.proposal.module.line">
+        <field name="module_id" ref="proposal_module_accounting"/>
+        <field name="sequence">3</field>
+        <field name="line_type">benefit</field>
+        <field name="name">Real-time financial visibility</field>
+    </record>
+
+    <record id="proposal_price_implementation" model="sygmetiv.proposal.price">
+        <field name="name">Odoo ERP Standard Implementation Cost</field>
+        <field name="sequence">10</field>
+        <field name="show_unit_price" eval="False"/>
+        <field name="total_header">Total Price in QAR.</field>
+        <field name="grand_total_label">Grand Total: Five Thousand Qatar Riyal</field>
+        <field name="grand_total_value">QAR 5,000.00</field>
+    </record>
+    <record id="proposal_price_impl_line" model="sygmetiv.proposal.price.line">
+        <field name="price_id" ref="proposal_price_implementation"/>
+        <field name="sequence">1</field>
+        <field name="part_no"><![CDATA[One – Time
+PS]]></field>
+        <field name="description"><![CDATA[Implementation Charges of Odoo ERP
+Enterprise Version]]></field>
+        <field name="qty">1 Nos.</field>
+        <field name="total_price">5,000.00</field>
+    </record>
+
+    <record id="proposal_price_subscription" model="sygmetiv.proposal.price">
+        <field name="name">Odoo User Subscription Cost</field>
+        <field name="sequence">20</field>
+        <field name="show_unit_price" eval="True"/>
+        <field name="unit_header">Unit Price in USD.</field>
+        <field name="total_header">Total Price in USD.</field>
+        <field name="grand_total_label">Grand Total: Three Hundred Six Dollars</field>
+        <field name="grand_total_value">USD 306.00</field>
+    </record>
+    <record id="proposal_price_sub_line" model="sygmetiv.proposal.price.line">
+        <field name="price_id" ref="proposal_price_subscription"/>
+        <field name="sequence">1</field>
+        <field name="part_no">One – Year</field>
+        <field name="description"><![CDATA[Odoo User Subscription Cost
+(Custom Plan)]]></field>
+        <field name="qty">1</field>
+        <field name="unit_price">306.00</field>
+        <field name="total_price">306.00</field>
+    </record>
+
+    <record id="proposal_term_payment" model="sygmetiv.proposal.term">
+        <field name="name">Payment Terms</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="proposal_term_payment_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_payment"/>
+        <field name="sequence">1</field>
+        <field name="name">50% payment is due upon acceptance of the proposal along with the Purchase Order (PO).</field>
+    </record>
+    <record id="proposal_term_payment_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_payment"/>
+        <field name="sequence">2</field>
+        <field name="name">50% payment is due upon completion of the implementation (before Go-Live).</field>
+    </record>
+    <record id="proposal_term_payment_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_payment"/>
+        <field name="sequence">3</field>
+        <field name="name">Any additional features requested outside the agreed scope will be treated as a Change Request (CR) and charged separately.</field>
+    </record>
+
+    <record id="proposal_term_scope" model="sygmetiv.proposal.term">
+        <field name="name">Project Scope &amp; Limitations</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="proposal_term_scope_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_scope"/>
+        <field name="sequence">1</field>
+        <field name="name">All modules will be implemented using standard Odoo Enterprise features only. As the system is based on Odoo Online (cloud platform), customizations are limited to platform-supported capabilities, and no server-level or advanced custom development is included.</field>
+    </record>
+    <record id="proposal_term_scope_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_scope"/>
+        <field name="sequence">2</field>
+        <field name="name">Historical data migration (beyond master data) is not included unless specified.</field>
+    </record>
+    <record id="proposal_term_scope_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_scope"/>
+        <field name="sequence">3</field>
+        <field name="name">Any new requirements identified after sign-off will require an updated timeline and additional cost.</field>
+    </record>
+    <record id="proposal_term_scope_4" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_scope"/>
+        <field name="sequence">4</field>
+        <field name="name">Hardware devices and related IT infrastructure are not included in the scope of this proposal and shall remain the responsibility of the client</field>
+    </record>
+    <record id="proposal_term_scope_5" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_scope"/>
+        <field name="sequence">5</field>
+        <field name="name">Third-party integrations are not included in this scope</field>
+    </record>
+
+    <record id="proposal_term_data" model="sygmetiv.proposal.term">
+        <field name="name">Data Import &amp; UAT</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="proposal_term_data_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_data"/>
+        <field name="sequence">1</field>
+        <field name="name">Data import is limited to master data only (products, employees, customers, vendors, categories, etc.).</field>
+    </record>
+    <record id="proposal_term_data_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_data"/>
+        <field name="sequence">2</field>
+        <field name="name">Transactional/historical data import is excluded unless agreed separately.</field>
+    </record>
+    <record id="proposal_term_data_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_data"/>
+        <field name="sequence">3</field>
+        <field name="name">User Acceptance Testing (UAT) should be completed by the client team within the agreed testing window.</field>
+    </record>
+    <record id="proposal_term_data_4" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_data"/>
+        <field name="sequence">4</field>
+        <field name="name">Any issues identified during UAT will be resolved prior to Go-Live.</field>
+    </record>
+
+    <record id="proposal_term_golive" model="sygmetiv.proposal.term">
+        <field name="name">Go-Live Support</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="proposal_term_golive_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_golive"/>
+        <field name="sequence">1</field>
+        <field name="name">Go-Live support includes:</field>
+    </record>
+    <record id="proposal_term_golive_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_golive"/>
+        <field name="sequence">2</field>
+        <field name="name">Final configuration adjustments</field>
+    </record>
+    <record id="proposal_term_golive_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_golive"/>
+        <field name="sequence">3</field>
+        <field name="name">Fixing Go-Live critical issues</field>
+    </record>
+    <record id="proposal_term_golive_4" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_golive"/>
+        <field name="sequence">4</field>
+        <field name="name">Standard Go-Live support period: 30 days after deployment.</field>
+    </record>
+    <record id="proposal_term_golive_5" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_golive"/>
+        <field name="sequence">5</field>
+        <field name="name">All the support sessions will be conducted online via remote access.</field>
+    </record>
+
+    <record id="proposal_term_training" model="sygmetiv.proposal.term">
+        <field name="name">Training Scope</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="proposal_term_training_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_training"/>
+        <field name="sequence">1</field>
+        <field name="name">All user training sessions will be provided online for the standard Odoo features included within the agreed scope.</field>
+    </record>
+    <record id="proposal_term_training_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_training"/>
+        <field name="sequence">2</field>
+        <field name="name">Any additional or repeated training sessions requested beyond this scope may be chargeable.</field>
+    </record>
+
+    <record id="proposal_term_subscription" model="sygmetiv.proposal.term">
+        <field name="name">Subscription Charges</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="proposal_term_subscription_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_subscription"/>
+        <field name="sequence">1</field>
+        <field name="name">The annual Odoo user subscription charges shall be payable directly to Odoo.</field>
+    </record>
+    <record id="proposal_term_subscription_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_subscription"/>
+        <field name="sequence">2</field>
+        <field name="name">Odoo subscription pricing is determined solely by Odoo and may be revised by Odoo periodically. Any subscription price quoted by Sygmetiv is based on the Odoo rates applicable at the time of quotation. In the event of any future revision or increase in Odoo's official subscription pricing, the revised charges shall apply accordingly and shall be borne by the client.</field>
+    </record>
+    <record id="proposal_term_subscription_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_subscription"/>
+        <field name="sequence">3</field>
+        <field name="name">For the latest official Odoo pricing, please visit:</field>
+    </record>
+    <record id="proposal_term_subscription_4" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_subscription"/>
+        <field name="sequence">4</field>
+        <field name="name">Odoo Official Pricing</field>
+        <field name="url">https://www.odoo.com/pricing</field>
+    </record>
+    <record id="proposal_term_subscription_5" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_subscription"/>
+        <field name="sequence">5</field>
+        <field name="name">Any applicable user subscription discounts apply only for the first year; standard Odoo rates will apply from the second year onwards.</field>
+    </record>
+
+    <record id="proposal_term_amc" model="sygmetiv.proposal.term">
+        <field name="name">AMC (Annual Maintenance Contract)</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="proposal_term_amc_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_amc"/>
+        <field name="sequence">1</field>
+        <field name="name">AMC is optional and billed at 20% of the implementation cost per year.</field>
+    </record>
+    <record id="proposal_term_amc_2" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_amc"/>
+        <field name="sequence">2</field>
+        <field name="name">AMC includes bug fixing, performance monitoring and functional support.</field>
+    </record>
+    <record id="proposal_term_amc_3" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_amc"/>
+        <field name="sequence">3</field>
+        <field name="name">AMC does not include major new features, module development, or third-party integrations.</field>
+    </record>
+    <record id="proposal_term_amc_4" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_amc"/>
+        <field name="sequence">4</field>
+        <field name="name">AMC starts after the Go-Live support period or as per agreement.</field>
+    </record>
+
+    <record id="proposal_term_validity" model="sygmetiv.proposal.term">
+        <field name="name">Proposal Validity</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="proposal_term_validity_1" model="sygmetiv.proposal.term.line">
+        <field name="term_id" ref="proposal_term_validity"/>
+        <field name="sequence">1</field>
+        <field name="name">This proposal is valid for 30 days from the date of submission.</field>
+    </record>
+</odoo>

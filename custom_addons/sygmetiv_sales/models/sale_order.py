@@ -1,7 +1,15 @@
 # -*- coding: utf-8 -*-
 
+import base64
+
+from markupsafe import Markup, escape
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import file_open
+
+_PROPOSAL_ASSET_URI = {}
+_PROPOSAL_FONT_CSS = {}
 
 
 class SaleOrder(models.Model):
@@ -40,6 +48,279 @@ class SaleOrder(models.Model):
         readonly=True,
         tracking=True,
     )
+    quote_number = fields.Char(
+        string="Quote No",
+        copy=False,
+        tracking=True,
+        index=True,
+        help="Generated as MA/3581/2026. Change it only to correct the number.",
+    )
+    revision_number = fields.Char(
+        string="Revision No",
+        default="0",
+        copy=False,
+        tracking=True,
+        help="Printed after Rev. Quote MA/3581/2026 and revision 0 become MA/3581/2026/Rev0.",
+    )
+    proposal_quote = fields.Char(
+        string="Proposal Quote",
+        compute='_compute_proposal_quote',
+    )
+    proposal_module_ids = fields.Many2many(
+        'sygmetiv.proposal.module',
+        'sale_order_proposal_module_rel',
+        'order_id',
+        'module_id',
+        string="Proposal Modules",
+        help="Modules included the last time the proposal was printed.",
+    )
+
+    _proposal_quote_unique = models.Constraint(
+        'unique(quote_number)',
+        'This proposal quote number is already used.',
+    )
+
+    @api.depends('quote_number', 'revision_number')
+    def _compute_proposal_quote(self):
+        for order in self:
+            order.proposal_quote = order._format_proposal_quote(
+                order.quote_number,
+                order.revision_number,
+            )
+
+    @api.model
+    def _format_proposal_quote(self, quote_number, revision_number):
+        if not quote_number:
+            return False
+        revision = (revision_number or '0').strip()
+        if revision.lower().startswith('rev'):
+            revision = revision[3:].lstrip(' .-') or '0'
+        return f"{quote_number}/Rev{revision}"
+
+    def _assign_proposal_quote_number(self):
+        sequence = self.env['ir.sequence'].sudo()
+        for order in self.filtered(lambda item: not item.quote_number):
+            number = sequence.next_by_code('sygmetiv.sale.proposal.quote')
+            if number:
+                order.quote_number = number
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        sequence = self.env['ir.sequence'].sudo()
+        for vals in vals_list:
+            if not vals.get('quote_number'):
+                vals['quote_number'] = sequence.next_by_code(
+                    'sygmetiv.sale.proposal.quote'
+                )
+        return super().create(vals_list)
+
+    def action_open_proposal_wizard(self):
+        self.ensure_one()
+        self._assign_proposal_quote_number()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Proposal Report'),
+            'res_model': 'sygmetiv.proposal.report.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'active_model': 'sale.order',
+                'active_id': self.id,
+                'active_ids': self.ids,
+                'default_sale_order_id': self.id,
+            },
+        }
+
+    def _proposal_font_css(self):
+        cached = _PROPOSAL_FONT_CSS.get('css')
+        if cached:
+            return Markup(cached)
+        faces = []
+        specs = (
+            ('Carlito', 400, 'normal', 'Carlito-Regular.ttf'),
+            ('Carlito', 700, 'normal', 'Carlito-Bold.ttf'),
+            ('Carlito', 400, 'italic', 'Carlito-Italic.ttf'),
+            ('Carlito', 700, 'italic', 'Carlito-BoldItalic.ttf'),
+            ('ProposalSerif', 400, 'normal', 'LiberationSerif-Regular.ttf'),
+            ('ProposalSerif', 700, 'normal', 'LiberationSerif-Bold.ttf'),
+        )
+        for family, weight, style, filename in specs:
+            try:
+                with file_open(
+                    f'sygmetiv_sales/static/src/fonts/{filename}',
+                    'rb',
+                    filter_ext=('.ttf',),
+                ) as handle:
+                    payload = base64.b64encode(handle.read()).decode()
+            except (FileNotFoundError, ValueError):
+                continue
+            faces.append(
+                "@font-face{"
+                f"font-family:'{family}';"
+                f"font-style:{style};"
+                f"font-weight:{weight};"
+                f"src:url(data:font/ttf;base64,{payload}) format('truetype');"
+                "}"
+            )
+        css = ''.join(faces)
+        _PROPOSAL_FONT_CSS['css'] = css
+        return Markup(css)
+
+    def _proposal_asset_uri(self, filename):
+        uri = _PROPOSAL_ASSET_URI.get(filename)
+        if uri:
+            return uri
+        mime = 'image/png' if filename.endswith('.png') else 'image/jpeg'
+        with file_open(
+            f'sygmetiv_sales/static/src/img/{filename}',
+            'rb',
+            filter_ext=('.jpg', '.jpeg', '.png'),
+        ) as handle:
+            payload = base64.b64encode(handle.read()).decode()
+        uri = f'data:{mime};base64,{payload}'
+        _PROPOSAL_ASSET_URI[filename] = uri
+        return uri
+
+    def _proposal_client_name(self):
+        self.ensure_one()
+        return self.partner_id.name or ''
+
+    def _proposal_prepared_parts(self):
+        self.ensure_one()
+        partner = self.partner_id
+        number = ''
+        if 'mobile' in partner._fields and partner.mobile:
+            number = partner.mobile
+        elif partner.phone:
+            number = partner.phone
+        return {'name': partner.name or '', 'number': number or ''}
+
+    def _proposal_prepared_for(self):
+        parts = self._proposal_prepared_parts()
+        if parts['number']:
+            return f"{parts['name']} | Mobile: {parts['number']}"
+        return parts['name']
+
+    def _proposal_date_parts(self):
+        self.ensure_one()
+        if self.date_order:
+            date = fields.Datetime.context_timestamp(self, self.date_order).date()
+        else:
+            date = fields.Date.context_today(self)
+        day = date.day
+        if 10 <= day % 100 <= 20:
+            suffix = 'th'
+        else:
+            suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(day % 10, 'th')
+        return {
+            'day': str(day),
+            'suffix': suffix,
+            'rest': date.strftime('%B %Y'),
+        }
+
+    def _proposal_date_label(self):
+        parts = self._proposal_date_parts()
+        return f"{parts['day']}{parts['suffix']} {parts['rest']}"
+
+    def _proposal_heading(self, section):
+        name = section.name or ''
+        if not section.number:
+            return name
+        if name.isupper():
+            return f"{section.number}.{name}"
+        return f"{section.number}. {name}"
+
+    def _proposal_selected_modules(self):
+        self.ensure_one()
+        return self.proposal_module_ids.filtered('active').sorted(
+            key=lambda module: (module.sequence, module.id)
+        )
+
+    def _proposal_module_phrase(self):
+        self.ensure_one()
+        names = [
+            module.short_name or module.name
+            for module in self._proposal_selected_modules()
+        ]
+        if not names:
+            return ''
+        if len(names) == 1:
+            return names[0]
+        if len(names) == 2:
+            return f"{names[0]} and {names[1]}"
+        return ', '.join(names[:-1]) + ', and ' + names[-1]
+
+    def _proposal_sections(self):
+        return self.env['sygmetiv.proposal.section'].search([('active', '=', True)])
+
+    def _proposal_prices(self):
+        return self.env['sygmetiv.proposal.price'].search([('active', '=', True)])
+
+    def _proposal_terms(self):
+        return self.env['sygmetiv.proposal.term'].search([('active', '=', True)])
+
+    def _proposal_toc(self):
+        self.ensure_one()
+        entries = []
+        modules = self._proposal_selected_modules()
+        for section in self._proposal_sections():
+            if section.kind == 'modules' and not modules:
+                continue
+            entries.append({
+                'level': section.toc_level or 1,
+                'label': self._proposal_heading(section),
+                'anchor': section.code,
+            })
+            if section.kind == 'modules':
+                for index, module in enumerate(modules, start=1):
+                    entries.append({
+                        'level': 2,
+                        'label': f"{section.number}.{index} {module.name}",
+                        'anchor': f"module-{module.code}",
+                    })
+        return entries
+
+    def _proposal_module_blocks(self):
+        self.ensure_one()
+        section = self.env['sygmetiv.proposal.section'].search(
+            [('code', '=', 'modules'), ('active', '=', True)],
+            limit=1,
+        )
+        number = section.number or '3'
+        blocks = []
+        for index, module in enumerate(self._proposal_selected_modules(), start=1):
+            blocks.append({
+                'number': f"{number}.{index}",
+                'anchor': f"module-{module.code}",
+                'module': module,
+            })
+        return blocks
+
+    def _proposal_paragraphs(self, text, css_class='body-copy'):
+        self.ensure_one()
+        client = escape(self._proposal_client_name())
+        modules = escape(self._proposal_module_phrase())
+        enterprise = 'Odoo ERP Enterprise Edition'
+        parts = []
+        for raw in (text or '').split('\n\n'):
+            paragraph = raw.strip()
+            if not paragraph:
+                continue
+            safe = escape(paragraph).replace('\n', Markup('<br/>'))
+            safe = safe.replace('{{client}}', client)
+            if modules:
+                safe = safe.replace(
+                    '{{modules}}',
+                    Markup('<strong>%s</strong>') % modules,
+                )
+            else:
+                safe = safe.replace('{{modules}}', 'the agreed')
+            safe = safe.replace(
+                enterprise,
+                Markup('<strong>%s</strong>') % escape(enterprise),
+            )
+            parts.append(Markup('<p class="%s">%s</p>') % (css_class, safe))
+        return Markup('').join(parts)
 
     @api.depends_context('uid')
     def _compute_is_sale_approver(self):

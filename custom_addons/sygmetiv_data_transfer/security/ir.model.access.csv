@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_syg_transfer_source,sygmetiv.transfer.source.system,model_sygmetiv_transfer_source,base.group_system,1,1,1,1
+access_syg_transfer_log,sygmetiv.transfer.log.system,model_sygmetiv_transfer_log,base.group_system,1,1,1,1
+access_syg_transfer_map,sygmetiv.transfer.map.system,model_sygmetiv_transfer_map,base.group_system,1,1,1,1

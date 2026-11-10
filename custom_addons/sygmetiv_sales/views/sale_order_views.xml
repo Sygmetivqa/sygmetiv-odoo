@@ -30,8 +30,13 @@
                     name="action_reject_approval"
                     type="object"
                     groups="sygmetiv_sales.group_sale_approver"
-                    invisible="state != 'waiting_approval'"/>
+                    invisible="state != 'waiting_approval'"
                     confirm="Reject this quotation and set it back to Quotation?"/>
+                <button
+                    string="Proposal Report"
+                    name="action_open_proposal_wizard"
+                    type="object"
+                    invisible="not id"/>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="invisible">state not in ['draft', 'sent', 'waiting_approval', 'sale'] or not id or locked</attribute>
@@ -49,6 +54,12 @@
                 <div class="alert alert-info" role="alert" invisible="state != 'waiting_approval'">
                     This quotation is waiting for a Sales Approver.
                 </div>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="inside">
+                <field name="quote_number"/>
+                <field name="revision_number" placeholder="0"/>
+                <field name="proposal_quote" readonly="1"/>
+                <field name="proposal_module_ids" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='user_id'][@widget='many2one_avatar_user']" position="after">
                 <field name="approval_requested_by" invisible="not approval_requested_by and state != 'waiting_approval'"/>

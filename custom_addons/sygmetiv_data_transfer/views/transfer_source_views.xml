@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_syg_transfer_source_list" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.source.list</field>
+        <field name="model">sygmetiv.transfer.source</field>
+        <field name="arch" type="xml">
+            <list string="Data Transfers">
+                <field name="name"/>
+                <field name="url"/>
+                <field name="db_name"/>
+                <field name="username"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="last_run"/>
+                <field name="state" widget="badge"
+                    decoration-info="state in ('queued', 'running')"
+                    decoration-success="state == 'done'"
+                    decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_source_form" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.source.form</field>
+        <field name="model">sygmetiv.transfer.source</field>
+        <field name="arch" type="xml">
+            <form string="Data Transfer">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection" invisible="state == 'running'"/>
+                    <button name="action_queue" type="object" string="Queue Transfer" class="btn-primary" invisible="state == 'running'"/>
+                    <button name="action_run_now" type="object" string="Run Now" invisible="state == 'running'"
+                        confirm="This reads the old database and creates records in this one. A large database can take longer than the page timeout. Use Queue Transfer for a full copy."/>
+                    <button name="action_set_draft" type="object" string="Mark as Draft" invisible="state not in ('queued', 'running', 'failed')"/>
+                    <button name="action_reset_mappings" type="object" string="Reset Mappings" invisible="state == 'running'"
+                        confirm="This forgets which remote records were already copied. Records already created here are kept. A later run still skips documents that have the same number."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,running,done,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="Logs"/>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-exclamation-triangle" invisible="not error_count">
+                            <field name="error_count" widget="statinfo" string="Errors"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Old production database"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Old database">
+                            <field name="url" widget="url" placeholder="https://old.example.com"/>
+                            <field name="db_name" placeholder="old_production"/>
+                            <field name="username"/>
+                            <field name="password" password="True"/>
+                            <field name="verify_ssl"/>
+                        </group>
+                        <group string="This database">
+                            <field name="company_id" options="{'no_create': True}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="limit_records"/>
+                            <field name="batch_size"/>
+                            <field name="timeout"/>
+                            <field name="last_run"/>
+                        </group>
+                    </group>
+                    <group string="What to copy">
+                        <group>
+                            <field name="transfer_sales"/>
+                            <field name="transfer_pickings"/>
+                            <field name="transfer_quants"/>
+                            <field name="transfer_account_moves"/>
+                        </group>
+                        <group>
+                            <field name="confirm_sale_orders"/>
+                            <field name="validate_pickings"/>
+                            <field name="post_account_moves"/>
+                            <field name="transfer_cancelled"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Customers, products, accounts, journals and taxes used by the selected documents are created when this database does not already have them.
+                        On-hand quantities are set to the quantities in the old database. Leave Validate Stock Transfers off when On-hand Quantities is selected, so stock is not applied twice.
+                        A second run skips documents that were already copied.
+                    </p>
+                    <group string="Last result">
+                        <field name="last_summary" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_source_search" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.source.search</field>
+        <field name="model">sygmetiv.transfer.source</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="db_name"/>
+                <field name="url"/>
+                <filter string="Failed" name="failed" domain="[('state', '=', 'failed')]"/>
+                <filter string="Running" name="running" domain="[('state', 'in', ('queued', 'running'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_log_list" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.log.list</field>
+        <field name="model">sygmetiv.transfer.log</field>
+        <field name="arch" type="xml">
+            <list string="Transfer Logs" create="0" edit="0">
+                <field name="create_date"/>
+                <field name="level" widget="badge"
+                    decoration-danger="level == 'error'"
+                    decoration-warning="level == 'warning'"
+                    decoration-info="level == 'info'"/>
+                <field name="source_id"/>
+                <field name="remote_model"/>
+                <field name="remote_id"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_log_form" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.log.form</field>
+        <field name="model">sygmetiv.transfer.log</field>
+        <field name="arch" type="xml">
+            <form string="Transfer Log" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <field name="source_id"/>
+                        <field name="level"/>
+                        <field name="remote_model"/>
+                        <field name="remote_id"/>
+                        <field name="create_date"/>
+                    </group>
+                    <field name="message"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_log_search" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.log.search</field>
+        <field name="model">sygmetiv.transfer.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message"/>
+                <field name="remote_model"/>
+                <field name="source_id"/>
+                <filter string="Errors" name="errors" domain="[('level', '=', 'error')]"/>
+                <filter string="Warnings" name="warnings" domain="[('level', '=', 'warning')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_syg_transfer_map_list" model="ir.ui.view">
+        <field name="name">sygmetiv.transfer.map.list</field>
+        <field name="model">sygmetiv.transfer.map</field>
+        <field name="arch" type="xml">
+            <list string="ID Map" create="0" edit="0">
+                <field name="source_id"/>
+                <field name="remote_model"/>
+                <field name="remote_id"/>
+                <field name="local_model"/>
+                <field name="local_res_id"/>
+                <field name="local_display"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_syg_transfer_source" model="ir.actions.act_window">
+        <field name="name">Data Transfer</field>
+        <field name="res_model">sygmetiv.transfer.source</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_syg_transfer_log" model="ir.actions.act_window">
+        <field name="name">Transfer Logs</field>
+        <field name="res_model">sygmetiv.transfer.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_syg_transfer_map" model="ir.actions.act_window">
+        <field name="name">ID Map</field>
+        <field name="res_model">sygmetiv.transfer.map</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

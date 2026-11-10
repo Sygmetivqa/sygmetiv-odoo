@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_proposal_config_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.config.form</field>
+        <field name="model">sygmetiv.proposal.config</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Settings" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="report_title"/>
+                        <field name="contents_title"/>
+                    </group>
+                    <group string="Closing">
+                        <field name="closing_body" nolabel="1" placeholder="Printed after the signature block. Separate paragraphs with a blank line."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_config" model="ir.actions.server">
+        <field name="name">Proposal Settings</field>
+        <field name="model_id" ref="model_sygmetiv_proposal_config"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_config()</field>
+    </record>
+
+    <record id="view_proposal_module_list" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.module.list</field>
+        <field name="model">sygmetiv.proposal.module</field>
+        <field name="arch" type="xml">
+            <list string="Proposal Modules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="short_name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_proposal_module_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.module.form</field>
+        <field name="model">sygmetiv.proposal.module</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Module">
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="short_name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="feature_label"/>
+                            <field name="benefit_label"/>
+                        </group>
+                    </group>
+                    <group string="Introduction">
+                        <field name="summary" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Features and Benefits" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="line_type"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_module" model="ir.actions.act_window">
+        <field name="name">Proposal Modules</field>
+        <field name="res_model">sygmetiv.proposal.module</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_proposal_section_list" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.section.list</field>
+        <field name="model">sygmetiv.proposal.section</field>
+        <field name="arch" type="xml">
+            <list string="Proposal Sections">
+                <field name="sequence" widget="handle"/>
+                <field name="number"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_proposal_section_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.section.form</field>
+        <field name="model">sygmetiv.proposal.section</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Section">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="number"/>
+                            <field name="kind"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="toc_level"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Text" invisible="kind not in ('html', 'modules')">
+                        <field name="body" nolabel="1" placeholder="Use {{client}} for the customer and {{modules}} for the selected modules."/>
+                    </group>
+                    <group string="Note After Modules" invisible="kind != 'modules'">
+                        <field name="footnote" nolabel="1"/>
+                    </group>
+                    <group string="Lines" invisible="kind not in ('bullets', 'phases')">
+                        <field name="line_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_section" model="ir.actions.act_window">
+        <field name="name">Proposal Sections</field>
+        <field name="res_model">sygmetiv.proposal.section</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_proposal_price_list" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.price.list</field>
+        <field name="model">sygmetiv.proposal.price</field>
+        <field name="arch" type="xml">
+            <list string="Proposal Pricing">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="grand_total_value"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_proposal_price_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.price.form</field>
+        <field name="model">sygmetiv.proposal.price</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Price Table">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="show_unit_price"/>
+                        </group>
+                        <group>
+                            <field name="unit_header" invisible="not show_unit_price"/>
+                            <field name="total_header"/>
+                            <field name="grand_total_label"/>
+                            <field name="grand_total_value"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="part_no"/>
+                            <field name="description"/>
+                            <field name="qty"/>
+                            <field name="unit_price" column_invisible="not parent.show_unit_price"/>
+                            <field name="total_price"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_price" model="ir.actions.act_window">
+        <field name="name">Proposal Pricing</field>
+        <field name="res_model">sygmetiv.proposal.price</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_proposal_term_list" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.term.list</field>
+        <field name="model">sygmetiv.proposal.term</field>
+        <field name="arch" type="xml">
+            <list string="Proposal Terms">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_proposal_term_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.term.form</field>
+        <field name="model">sygmetiv.proposal.term</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Term">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="url"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_term" model="ir.actions.act_window">
+        <field name="name">Proposal Terms</field>
+        <field name="res_model">sygmetiv.proposal.term</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_proposal_config_root"
+        name="Proposal Report"
+        parent="sale.menu_sale_config"
+        sequence="50"
+        groups="sales_team.group_sale_manager"/>
+    <menuitem
+        id="menu_proposal_config"
+        name="Settings"
+        parent="menu_proposal_config_root"
+        action="action_proposal_config"
+        sequence="1"
+        groups="sales_team.group_sale_manager"/>
+    <menuitem
+        id="menu_proposal_module"
+        name="Modules"
+        parent="menu_proposal_config_root"
+        action="action_proposal_module"
+        sequence="10"
+        groups="sales_team.group_sale_manager"/>
+    <menuitem
+        id="menu_proposal_section"
+        name="Sections"
+        parent="menu_proposal_config_root"
+        action="action_proposal_section"
+        sequence="20"
+        groups="sales_team.group_sale_manager"/>
+    <menuitem
+        id="menu_proposal_price"
+        name="Pricing"
+        parent="menu_proposal_config_root"
+        action="action_proposal_price"
+        sequence="30"
+        groups="sales_team.group_sale_manager"/>
+    <menuitem
+        id="menu_proposal_term"
+        name="Terms"
+        parent="menu_proposal_config_root"
+        action="action_proposal_term"
+        sequence="40"
+        groups="sales_team.group_sale_manager"/>
+</odoo>

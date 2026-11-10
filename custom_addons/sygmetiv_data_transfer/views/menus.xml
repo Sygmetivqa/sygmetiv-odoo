@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_syg_data_transfer_root"
+        name="Data Transfer"
+        parent="base.menu_administration"
+        sequence="95"
+        groups="base.group_system"/>
+
+    <menuitem
+        id="menu_syg_data_transfer_source"
+        name="Connections"
+        parent="menu_syg_data_transfer_root"
+        action="action_syg_transfer_source"
+        sequence="10"
+        groups="base.group_system"/>
+
+    <menuitem
+        id="menu_syg_data_transfer_log"
+        name="Logs"
+        parent="menu_syg_data_transfer_root"
+        action="action_syg_transfer_log"
+        sequence="20"
+        groups="base.group_system"/>
+
+    <menuitem
+        id="menu_syg_data_transfer_map"
+        name="ID Map"
+        parent="menu_syg_data_transfer_root"
+        action="action_syg_transfer_map"
+        sequence="30"
+        groups="base.group_system"/>
+</odoo>

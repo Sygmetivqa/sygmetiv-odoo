@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_proposal" model="report.paperformat">
+        <field name="name">Sygmetiv Proposal</field>
+        <field name="default" eval="False"/>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">38</field>
+        <field name="margin_bottom">34</field>
+        <field name="margin_left">25</field>
+        <field name="margin_right">25</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">6</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_proposal" model="ir.actions.report">
+        <field name="name">Implementation Proposal</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sygmetiv_sales.report_proposal</field>
+        <field name="report_file">sygmetiv_sales.report_proposal</field>
+        <field name="paperformat_id" ref="paperformat_proposal"/>
+        <field name="print_report_name">'Proposal - %s - %s' % (object.partner_id.name or '', object.proposal_quote or object.name)</field>
+    </record>
+
+    <template id="external_layout_proposal">
+        <div class="header">
+            <img id="proposal-header-banner" t-att-src="o._proposal_asset_uri('proposal_header.jpg')" alt="Sygmetiv" style="width: 100%; display: block;"/>
+            <script>
+                (function () {
+                    var params = {};
+                    var qs = (document.location.search || '').substring(1).split('&amp;');
+                    qs.forEach(function (item) {
+                        var pair = item.split('=');
+                        params[pair[0]] = decodeURIComponent((pair[1] || '').replace(/\+/g, ' '));
+                    });
+                    if (params.page === '1') {
+                        var banner = document.getElementById('proposal-header-banner');
+                        if (banner) {
+                            banner.style.display = 'none';
+                        }
+                    }
+                })();
+            </script>
+        </div>
+        <div class="article" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+        <div class="footer">
+            <img id="proposal-footer-banner" t-att-src="o._proposal_asset_uri('proposal_footer.jpg')" alt="Sygmetiv" style="width: 100%; display: block;"/>
+            <script>
+                (function () {
+                    var params = {};
+                    var qs = (document.location.search || '').substring(1).split('&amp;');
+                    qs.forEach(function (item) {
+                        var pair = item.split('=');
+                        params[pair[0]] = decodeURIComponent((pair[1] || '').replace(/\+/g, ' '));
+                    });
+                    if (params.page === '1') {
+                        var banner = document.getElementById('proposal-footer-banner');
+                        if (banner) {
+                            banner.style.display = 'none';
+                        }
+                    }
+                })();
+            </script>
+        </div>
+    </template>
+
+    <template id="report_proposal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+                <t t-call="sygmetiv_sales.external_layout_proposal">
+                    <t t-set="config" t-value="o.env['sygmetiv.proposal.config'].get_config()"/>
+                    <t t-set="date_parts" t-value="o._proposal_date_parts()"/>
+                    <t t-set="prepared" t-value="o._proposal_prepared_parts()"/>
+                    <div class="page proposal-report">
+                        <style>
+                            <t t-out="o._proposal_font_css()"/>
+                            .proposal-report {
+                                font-family: Carlito, Calibri, "Liberation Sans", sans-serif;
+                                color: #000;
+                                font-size: 12pt;
+                            }
+                            .proposal-report p,
+                            .proposal-report li,
+                            .proposal-report h2,
+                            .proposal-report h3,
+                            .proposal-report a,
+                            .proposal-report td,
+                            .proposal-report th {
+                                font-family: Carlito, Calibri, "Liberation Sans", sans-serif;
+                            }
+                            .proposal-cover, .proposal-toc { page-break-after: always; }
+                            .proposal-cover { text-align: center; padding-top: 18mm; }
+                            .cover-logo { width: 78mm; height: auto; margin: 0 auto 6mm; }
+                            .cover-title-row {
+                                font-size: 22pt;
+                                font-weight: 700;
+                                color: #404040;
+                                line-height: 1.15;
+                                margin: 0 0 4mm;
+                            }
+                            .cover-title-row span { color: #404040; }
+                            .odoo-badge { height: 9mm; width: auto; vertical-align: middle; margin-right: 3mm; }
+                            .cover-for { font-size: 22pt; font-weight: 400; color: #404040; margin: 2mm 0 3mm; line-height: 1.15; }
+                            .cover-client { font-size: 22pt; font-weight: 700; color: #404040; margin: 0 0 12mm; line-height: 1.15; }
+                            .cover-date, .cover-quote { font-size: 14pt; font-weight: 400; color: #000; margin: 0; line-height: 1.35; }
+                            .cover-date sup { font-size: 9pt; }
+                            .cover-prepared-label { font-size: 14pt; font-weight: 700; margin: 8mm 0 1mm; }
+                            .cover-prepared { font-size: 12pt; margin: 0; }
+                            .cover-prepared strong { font-weight: 700; }
+                            .contents-title { font-size: 16pt; font-weight: 700; color: #0F465F; margin: 0 0 2mm; text-align: left; }
+                            .toc-row { display: table; width: 100%; font-size: 12pt; line-height: 22pt; }
+                            .toc-l2 .toc-label { padding-left: 12pt; }
+                            .toc-label, .toc-page { display: table-cell; white-space: nowrap; color: #000; text-decoration: none; vertical-align: baseline; }
+                            .toc-dots { display: table-cell; width: 100%; border-bottom: 1px dotted #000; height: 0.85em; }
+                            .toc-page { text-align: right; padding-left: 4pt; min-width: 14pt; }
+                            .toc-page::after { content: target-counter(attr(href), page); }
+                            .proposal-report h2.section-head,
+                            .proposal-report h3.subhead,
+                            .proposal-report h3.module-head,
+                            .proposal-report h2.contents-title,
+                            .proposal-report .phase-line { color: #0F465F; font-weight: 700; text-align: left; page-break-after: avoid; }
+                            .section-head { font-size: 20pt; line-height: 1.15; margin: 12pt 0 10pt; }
+                            .subhead { font-size: 14pt; line-height: 1.2; margin: 14pt 0 8pt; }
+                            .module-head { font-size: 16pt; line-height: 1.2; margin: 14pt 0 8pt; }
+                            .body-copy { font-size: 12pt; line-height: 16.8pt; text-align: justify; margin: 0 0 10pt; }
+                            .feature-label { font-size: 12pt; font-weight: 700; margin: 8pt 0 1pt; text-align: left; }
+                            .proposal-report ul { margin: 1pt 0 8pt 18pt; padding: 0; }
+                            .proposal-report li { font-size: 12pt; line-height: 14.6pt; text-align: left; margin: 0; }
+                            .phase-line { font-size: 12pt; font-weight: 700; color: #0F465F; margin: 8pt 0; line-height: 16pt; }
+                            .modules-note { font-size: 12pt; font-weight: 700; font-style: italic; margin: 8pt 0 0; text-align: left; }
+                            .module-block { page-break-inside: avoid; }
+                            .pre { white-space: pre-line; }
+                            table.proposal-price { width: 100%; border-collapse: collapse; margin: 10pt 0 16pt; page-break-inside: avoid; font-family: ProposalSerif, "Liberation Serif", "Palatino Linotype", Palatino, serif; }
+                            table.proposal-price th, table.proposal-price td { border: 1px solid #000; padding: 4pt 5pt; text-align: center; vertical-align: middle; font-size: 10pt; font-family: ProposalSerif, "Liberation Serif", "Palatino Linotype", Palatino, serif; color: #000; line-height: 1.25; }
+                            table.proposal-price .price-title th { background: #BEE1F5; font-size: 12pt; font-weight: 700; padding: 6pt; }
+                            table.proposal-price .grand td { font-weight: 700; font-size: 10pt; }
+                            .term-block { margin: 0 0 4pt; page-break-inside: avoid; }
+                            .term-title { font-size: 12pt; font-weight: 700; margin: 8pt 0 1pt; text-align: left; }
+                            .term-block a { color: #0563C1; text-decoration: underline; }
+                            table.signature { width: 100%; margin-top: 16pt; border-collapse: separate; }
+                            table.signature td { width: 50%; vertical-align: top; padding: 0 18pt 0 0; border: 0; font-size: 12pt; }
+                            .sig-row { margin: 0 0 14pt; font-size: 12pt; line-height: 14pt; }
+                            .sig-line { display: inline-block; border-bottom: 1px solid #000; width: 145pt; margin-left: 4pt; height: 11pt; vertical-align: bottom; }
+                            .closing { margin-top: 28pt; }
+                            .closing-copy { font-size: 14pt; line-height: 26pt; text-align: left; margin: 0; }
+                            .closing .closing-copy + .closing-copy { margin-top: 4pt; }
+                        </style>
+
+                        <div class="proposal-cover">
+                            <img class="cover-logo" t-att-src="o._proposal_asset_uri('proposal_cover_logo.png')" alt="Sygmetiv"/>
+                            <div class="cover-title-row">
+                                <img class="odoo-badge" t-att-src="o._proposal_asset_uri('proposal_odoo_badge.png')" alt="odoo"/>
+                                <span t-esc="config.report_title"/>
+                            </div>
+                            <p class="cover-for">For</p>
+                            <p class="cover-client" t-esc="o._proposal_client_name()"/>
+                            <p class="cover-date">
+                                <t t-esc="date_parts['day']"/><sup t-esc="date_parts['suffix']"/>
+                                <t t-esc="date_parts['rest']"/>
+                            </p>
+                            <p class="cover-quote">Quote No: <t t-esc="o.proposal_quote"/></p>
+                            <p class="cover-prepared-label">Prepared for</p>
+                            <p class="cover-prepared">
+                                <t t-esc="prepared['name']"/>
+                                <t t-if="prepared['number']"> | <strong>Mobile:</strong> <t t-esc="prepared['number']"/></t>
+                            </p>
+                        </div>
+
+                        <div class="proposal-toc">
+                            <h2 class="contents-title" t-esc="config.contents_title"/>
+                            <t t-foreach="o._proposal_toc()" t-as="entry">
+                                <div t-att-class="'toc-row toc-l%s' % entry['level']">
+                                    <a class="toc-label" t-att-href="'#%s' % entry['anchor']" t-esc="entry['label']"/>
+                                    <span class="toc-dots"/>
+                                    <a class="toc-page" t-att-href="'#%s' % entry['anchor']"/>
+                                </div>
+                            </t>
+                        </div>
+
+                        <div class="proposal-body">
+                            <t t-foreach="o._proposal_sections()" t-as="section">
+                                <t t-if="section.kind != 'modules' or o._proposal_selected_modules()">
+                                    <h2 t-if="section.number" class="section-head" t-att-id="section.code" t-esc="o._proposal_heading(section)"/>
+                                    <h3 t-else="" class="subhead" t-att-id="section.code" t-esc="section.name"/>
+
+                                    <t t-if="section.kind in ('html', 'modules')">
+                                        <div t-out="o._proposal_paragraphs(section.body)"/>
+                                    </t>
+                                    <t t-if="section.kind == 'modules'">
+                                        <t t-foreach="o._proposal_module_blocks()" t-as="block">
+                                            <div class="module-block" t-att-id="block['anchor']">
+                                                <h3 class="module-head">
+                                                    <t t-esc="block['number']"/>
+                                                    <t t-esc="block['module'].name"/>
+                                                </h3>
+                                                <p class="body-copy pre" t-esc="block['module'].summary"/>
+                                                <t t-if="block['module'].feature_ids">
+                                                    <p class="feature-label" t-esc="block['module'].feature_label"/>
+                                                    <ul>
+                                                        <li t-foreach="block['module'].feature_ids" t-as="line" t-esc="line.name"/>
+                                                    </ul>
+                                                </t>
+                                                <t t-if="block['module'].benefit_ids">
+                                                    <p class="feature-label" t-esc="block['module'].benefit_label"/>
+                                                    <ul>
+                                                        <li t-foreach="block['module'].benefit_ids" t-as="line" t-esc="line.name"/>
+                                                    </ul>
+                                                </t>
+                                            </div>
+                                        </t>
+                                        <p class="modules-note" t-if="section.footnote" t-esc="section.footnote"/>
+                                    </t>
+                                    <t t-if="section.kind == 'phases'">
+                                        <p t-foreach="section.line_ids" t-as="line" class="phase-line" t-esc="line.name"/>
+                                    </t>
+                                    <t t-if="section.kind == 'bullets'">
+                                        <ul>
+                                            <li t-foreach="section.line_ids" t-as="line" t-esc="line.name"/>
+                                        </ul>
+                                    </t>
+                                    <t t-if="section.kind == 'pricing'">
+                                        <t t-foreach="o._proposal_prices()" t-as="price">
+                                            <table class="proposal-price">
+                                                <thead>
+                                                    <tr class="price-title">
+                                                        <th t-att-colspan="6 if price.show_unit_price else 5" t-esc="price.name"/>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="width: 8%;">SN</th>
+                                                        <th style="width: 16%;">Part No</th>
+                                                        <th>Description</th>
+                                                        <th style="width: 12%;">Qty</th>
+                                                        <th t-if="price.show_unit_price" style="width: 16%;" t-esc="price.unit_header"/>
+                                                        <th style="width: 18%;" t-esc="price.total_header"/>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr t-foreach="price.line_ids" t-as="line">
+                                                        <td t-esc="line_index + 1"/>
+                                                        <td class="pre" t-esc="line.part_no"/>
+                                                        <td class="pre" t-esc="line.description"/>
+                                                        <td t-esc="line.qty"/>
+                                                        <td t-if="price.show_unit_price" t-esc="line.unit_price"/>
+                                                        <td t-esc="line.total_price"/>
+                                                    </tr>
+                                                    <tr class="grand">
+                                                        <td t-att-colspan="5 if price.show_unit_price else 4" t-esc="price.grand_total_label"/>
+                                                        <td t-esc="price.grand_total_value"/>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </t>
+                                    </t>
+                                    <t t-if="section.kind == 'terms'">
+                                        <t t-foreach="o._proposal_terms()" t-as="term">
+                                            <div class="term-block">
+                                                <p class="term-title">
+                                                    <t t-esc="term_index + 1"/>. <t t-esc="term.name"/>
+                                                </p>
+                                                <ul>
+                                                    <li t-foreach="term.line_ids" t-as="line">
+                                                        <a t-if="line.url" t-att-href="line.url" t-esc="line.name"/>
+                                                        <t t-else="" t-esc="line.name"/>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-if="section.kind == 'approval'">
+                                        <table class="signature">
+                                            <tr>
+                                                <td>
+                                                    <div class="sig-row">Name:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Acceptance Date:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Title:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Company:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Signature:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Seal</div>
+                                                </td>
+                                                <td>
+                                                    <div class="sig-row">Name:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Acceptance Date:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Title:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Company:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Signature:<span class="sig-line"/></div>
+                                                    <div class="sig-row">Seal</div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <div class="closing" t-out="o._proposal_paragraphs(config.closing_body, 'closing-copy')"/>
+                                    </t>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

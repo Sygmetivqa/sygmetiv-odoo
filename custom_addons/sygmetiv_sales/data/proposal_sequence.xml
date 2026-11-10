@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_sale_proposal_quote" model="ir.sequence">
+        <field name="name">Sales Proposal Quote</field>
+        <field name="code">sygmetiv.sale.proposal.quote</field>
+        <field name="prefix">MA/</field>
+        <field name="suffix">/%(year)s</field>
+        <field name="padding">4</field>
+        <field name="number_next">3581</field>
+        <field name="implementation">no_gap</field>
+    </record>
+</odoo>

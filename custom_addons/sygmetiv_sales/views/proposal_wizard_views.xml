@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_proposal_report_wizard_form" model="ir.ui.view">
+        <field name="name">sygmetiv.proposal.report.wizard.form</field>
+        <field name="model">sygmetiv.proposal.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Proposal Report">
+                <group>
+                    <field name="sale_order_id" invisible="1"/>
+                </group>
+                <p>
+                    Select the modules required for this customer.
+                    Only the ticked modules are included in the proposal.
+                </p>
+                <field name="module_ids" widget="many2many_checkboxes" nolabel="1"/>
+                <footer>
+                    <button name="action_print" type="object" string="Print Proposal" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_proposal_report_wizard" model="ir.actions.act_window">
+        <field name="name">Proposal Report</field>
+        <field name="res_model">sygmetiv.proposal.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">form,list</field>
+    </record>
+</odoo>
