@@ -33,7 +33,7 @@
                     invisible="state != 'waiting_approval'"
                     confirm="Reject this quotation and set it back to Quotation?"/>
                 <button
-                    string="Proposal Report"
+                    string="Print Standard Implementation"
                     name="action_open_proposal_wizard"
                     type="object"
                     invisible="not id"/>

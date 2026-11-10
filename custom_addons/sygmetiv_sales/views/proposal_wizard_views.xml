@@ -4,7 +4,7 @@
         <field name="name">sygmetiv.proposal.report.wizard.form</field>
         <field name="model">sygmetiv.proposal.report.wizard</field>
         <field name="arch" type="xml">
-            <form string="Proposal Report">
+            <form string="Print Standard Implementation">
                 <group>
                     <field name="sale_order_id" invisible="1"/>
                 </group>
@@ -14,7 +14,7 @@
                 </p>
                 <field name="module_ids" widget="many2many_checkboxes" nolabel="1"/>
                 <footer>
-                    <button name="action_print" type="object" string="Print Proposal" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print Standard Implementation" class="btn-primary"/>
                     <button string="Cancel" special="cancel"/>
                 </footer>
             </form>
@@ -22,7 +22,7 @@
     </record>
 
     <record id="action_proposal_report_wizard" model="ir.actions.act_window">
-        <field name="name">Proposal Report</field>
+        <field name="name">Print Standard Implementation</field>
         <field name="res_model">sygmetiv.proposal.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

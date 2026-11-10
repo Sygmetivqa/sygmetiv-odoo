@@ -119,7 +119,7 @@ class SaleOrder(models.Model):
         self._assign_proposal_quote_number()
         return {
             'type': 'ir.actions.act_window',
-            'name': self.env._('Proposal Report'),
+            'name': self.env._('Print Standard Implementation'),
             'res_model': 'sygmetiv.proposal.report.wizard',
             'view_mode': 'form',
             'target': 'new',
