@@ -70,9 +70,9 @@ class SygTaskRequest(models.Model):
 
     @api.onchange('syg_task_type_id')
     def _onchange_syg_task_type_meeting(self):
-        if self.syg_task_type_id.is_meeting and self.employee_id and not self.syg_attendee_line_ids:
+        if self.syg_task_type_id.is_meeting and self.user_id and not self.syg_attendee_line_ids:
             self.syg_attendee_line_ids = [Command.create({
-                'employee_id': self.employee_id.id,
+                'user_id': self.user_id.id,
             })]
 
     @api.constrains('syg_task_type_id', 'syg_attendee_line_ids')
@@ -130,7 +130,7 @@ class SygTaskRequest(models.Model):
                 'syg_task_type_id': rec.syg_task_type_id.id,
                 'syg_attendee_line_ids': [
                     Command.create({
-                        'employee_id': line.employee_id.id,
+                        'user_id': line.user_id.id,
                         'role_type_id': line.role_type_id.id,
                         'presentation_time': line.presentation_time,
                     })

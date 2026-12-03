@@ -46,9 +46,9 @@ class ProjectTask(models.Model):
         return res
 
     def _syg_add_attendees_as_assignees(self):
-        """Employees chosen as attendees are also assignees of the task."""
+        """Users chosen as attendees are also assignees of the task."""
         for task in self.filtered('syg_is_meeting'):
-            users = task.syg_attendee_line_ids.employee_id.user_id.filtered(
+            users = task.syg_attendee_line_ids.user_id.filtered(
                 lambda user: user and not user.share
             )
             missing = users - task.user_ids

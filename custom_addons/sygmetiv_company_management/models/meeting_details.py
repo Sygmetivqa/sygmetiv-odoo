@@ -48,11 +48,12 @@ class SygMeetingAttendee(models.Model):
         ondelete='cascade',
         index=True,
     )
-    employee_id = fields.Many2one(
-        'hr.employee.public',
+    user_id = fields.Many2one(
+        'res.users',
         string="Attendee",
         required=True,
         ondelete='restrict',
+        domain="[('share', '=', False), ('active', '=', True)]",
     )
     role_type_id = fields.Many2one(
         'syg.role.type',
@@ -68,13 +69,13 @@ class SygMeetingAttendee(models.Model):
         help="Optional length of the presentation. Only presenter roles use this.",
     )
 
-    _employee_task_unique = models.Constraint(
-        'unique(task_id, employee_id)',
-        "This employee is already an attendee of the task.",
+    _user_task_unique = models.Constraint(
+        'unique(task_id, user_id)',
+        "This user is already an attendee of the task.",
     )
-    _employee_request_unique = models.Constraint(
-        'unique(request_id, employee_id)',
-        "This employee is already an attendee of the task request.",
+    _user_request_unique = models.Constraint(
+        'unique(request_id, user_id)',
+        "This user is already an attendee of the task request.",
     )
 
     @api.onchange('role_type_id')
@@ -94,7 +95,7 @@ class SygMeetingAttendee(models.Model):
             'role_type_id' in vals or 'presentation_time' in vals
         ):
             self._clear_unused_presentation_time()
-        if {'employee_id', 'task_id'} & set(vals):
+        if {'user_id', 'task_id'} & set(vals):
             self.task_id._syg_add_attendees_as_assignees()
         return res
 

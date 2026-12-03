@@ -103,36 +103,48 @@ class TestCompanyManagement(TransactionCase):
             'project_id': project.id,
             'syg_task_type_id': regular.id,
         })
-        employee = self.env['hr.employee'].create({'name': 'Demo Host'})
+        internal = self.env.ref('base.group_user')
+        host = self.env['res.users'].create({
+            'name': 'Demo Host',
+            'login': 'syg_demo_host',
+            'group_ids': [Command.set([internal.id])],
+        })
+        presenter_user = self.env['res.users'].create({
+            'name': 'Demo Presenter',
+            'login': 'syg_demo_presenter',
+            'group_ids': [Command.set([internal.id])],
+        })
+        employee = self.env['hr.employee'].search([('user_id', '=', host.id)], limit=1)
+        if not employee:
+            employee = self.env['hr.employee'].create({'name': 'Demo Host', 'user_id': host.id})
         with self.assertRaises(ValidationError):
             self.env['project.task'].create({
                 'name': 'Product demo',
                 'project_id': project.id,
                 'syg_task_type_id': meeting.id,
             })
-        presenter_employee = self.env['hr.employee'].create({'name': 'Demo Presenter'})
         attending = self.env['project.task'].create({
             'name': 'Sit in on the demo',
             'project_id': project.id,
             'syg_task_type_id': meeting.id,
             'syg_attendee_line_ids': [
                 Command.create({
-                    'employee_id': employee.id,
+                    'user_id': host.id,
                     'role_type_id': attendee.id,
                     'presentation_time': 2.0,
                 }),
                 Command.create({
-                    'employee_id': presenter_employee.id,
+                    'user_id': presenter_user.id,
                     'role_type_id': presenter.id,
                     'presentation_time': 1.5,
                 }),
             ],
         })
         listener_line = attending.syg_attendee_line_ids.filtered(
-            lambda line: line.employee_id.id == employee.id
+            lambda line: line.user_id == host
         )
         trainer_line = attending.syg_attendee_line_ids.filtered(
-            lambda line: line.employee_id.id == presenter_employee.id
+            lambda line: line.user_id == presenter_user
         )
         self.assertEqual(listener_line.presentation_time, 0.0)
         self.assertEqual(trainer_line.presentation_time, 1.5)
@@ -142,7 +154,7 @@ class TestCompanyManagement(TransactionCase):
             'project_id': project.id,
             'syg_task_type_id': meeting.id,
             'syg_attendee_line_ids': [Command.create({
-                'employee_id': employee.id,
+                'user_id': host.id,
                 'role_type_id': presenter.id,
             })],
             'description': '<p>Agenda for the session</p>',
@@ -153,7 +165,7 @@ class TestCompanyManagement(TransactionCase):
         request.action_create_task()
         task = request.task_id
         self.assertEqual(task.syg_attendee_line_ids.role_type_id, presenter)
-        self.assertEqual(task.syg_attendee_line_ids.employee_id.ids, employee.ids)
+        self.assertEqual(task.syg_attendee_line_ids.user_id, host)
         self.assertEqual(task.syg_attendee_line_ids.presentation_time, 1.0)
         self.assertIn('Agenda', task.description or '')
 
@@ -179,14 +191,18 @@ class TestCompanyManagement(TransactionCase):
                 'name': 'Attendee Coworker',
                 'user_id': coworker_user.id,
             })
-        visible = self.env['hr.employee.public'].with_user(user).search([
-            ('id', 'in', (host | coworker).ids),
-        ])
-        self.assertEqual(set(visible.ids), set((host | coworker).ids))
+        hr_user = self.env.ref('hr.group_hr_user')
+        user.write({'group_ids': [Command.link(hr_user.id)]})
         self.assertNotIn(
             coworker,
             self.env['hr.employee'].with_user(user).search([('id', '=', coworker.id)]),
         )
+        selectable = self.env['res.users'].with_user(user).search([
+            ('share', '=', False),
+            ('active', '=', True),
+            ('id', 'in', (user | coworker_user).ids),
+        ])
+        self.assertEqual(set(selectable.ids), set((user | coworker_user).ids))
         meeting = self.env['syg.task.type'].create({'name': 'Team Training', 'is_meeting': True})
         listener = self.env['syg.role.type'].create({'name': 'Participant', 'requires_presentation': False})
         task = self.env['project.task'].with_user(user).create({
@@ -195,16 +211,16 @@ class TestCompanyManagement(TransactionCase):
             'syg_task_type_id': meeting.id,
             'syg_attendee_line_ids': [
                 Command.create({
-                    'employee_id': host.id,
+                    'user_id': user.id,
                     'role_type_id': listener.id,
                 }),
                 Command.create({
-                    'employee_id': coworker.id,
+                    'user_id': coworker_user.id,
                     'role_type_id': listener.id,
                 }),
             ],
         })
-        self.assertEqual(set(task.syg_attendee_line_ids.employee_id.ids), set((host | coworker).ids))
+        self.assertEqual(set(task.syg_attendee_line_ids.user_id.ids), set((user | coworker_user).ids))
         self.assertIn(coworker_user, task.user_ids)
         self.assertIn(user, task.user_ids)
         self.assertIn(task, self.env['project.task'].with_user(coworker_user).search([
