@@ -219,6 +219,39 @@
         border-radius: 999px !important;
     }
 
+    .o_syg_dash_hero_actions > .o_field_attendance_checked_in {
+        background: transparent !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+        color: inherit !important;
+    }
+
+    .o_syg_check_btn {
+        border: 0 !important;
+        border-radius: 999px !important;
+        font-weight: 700;
+        padding: 8px 16px !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .o_syg_check_btn_in {
+        background: #fff !important;
+        color: #047857 !important;
+    }
+
+    .o_syg_check_btn_out {
+        background: #f59e0b !important;
+        color: #1e293b !important;
+    }
+
+    .o_syg_check_btn:disabled {
+        opacity: 0.72;
+    }
+
     .o_syg_dash_layout {
         display: grid;
         grid-template-columns: 3fr 1fr;

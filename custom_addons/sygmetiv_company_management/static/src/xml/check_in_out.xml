@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sygmetiv_company_management.SygCheckInOutButton">
+        <button t-if="props.record.data.employee_id"
+                type="button"
+                class="btn o_syg_check_btn"
+                t-att-class="checkedIn ? 'o_syg_check_btn_out' : 'o_syg_check_btn_in'"
+                t-att-disabled="state.busy"
+                t-on-click="onClick">
+            <i t-att-class="state.busy ? 'fa fa-spinner fa-spin' : (checkedIn ? 'fa fa-sign-out' : 'fa fa-sign-in')"/>
+            <span t-if="checkedIn">Check out</span>
+            <span t-else="">Check in</span>
+        </button>
+    </t>
+</templates>

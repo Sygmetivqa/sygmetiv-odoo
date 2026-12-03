@@ -5,9 +5,15 @@ from collections import defaultdict
 
 from dateutil.relativedelta import relativedelta
 
+import logging
+
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import html_escape
+
+from odoo.addons.sygmetiv_attendance.models.attendance_geofence import coordinates_present
+
+_logger = logging.getLogger(__name__)
 
 
 class SygWorkplaceDashboard(models.TransientModel):
@@ -40,6 +46,8 @@ class SygWorkplaceDashboard(models.TransientModel):
     my_attendance_hours = fields.Float(compute='_compute_kpis')
     my_attendance_days = fields.Integer(compute='_compute_kpis')
     my_checked_in = fields.Boolean(compute='_compute_kpis')
+    attendance_checked_in = fields.Boolean(compute='_compute_kpis')
+    attendance_device_tracking = fields.Boolean(compute='_compute_kpis')
     my_expense_count = fields.Integer(compute='_compute_kpis')
     my_review_score = fields.Float(compute='_compute_kpis')
     my_goal_open_count = fields.Integer(compute='_compute_kpis')
@@ -285,6 +293,12 @@ class SygWorkplaceDashboard(models.TransientModel):
                 dash.my_expense_count = 0
                 dash.my_review_score = 0.0
                 dash.my_goal_open_count = 0
+
+            company = (employee.company_id if employee else dash.company_id) or self.env.company
+            dash.attendance_device_tracking = bool(employee and company.attendance_device_tracking)
+            dash.attendance_checked_in = bool(
+                employee and employee.sudo().attendance_state == 'checked_in'
+            )
 
             dash.employee_count = self.env['hr.employee'].search_count(
                 self.env.user._syg_employee_domain()
@@ -843,6 +857,64 @@ class SygWorkplaceDashboard(models.TransientModel):
         if self._can_open_manager_dashboard():
             return self.action_open(start, end)
         return self.action_open_employee(start, end)
+
+    def action_check_in_out(self, latitude=False, longitude=False):
+        """Check the current user in or out, using the same GPS rules as the systray."""
+        self.ensure_one()
+        employee = self.env.user.employee_id
+        if not employee:
+            raise UserError(self.env._(
+                "Your user is not linked to an employee, so attendance cannot be recorded."
+            ))
+        # Attendance create and write are limited to attendance officers.
+        # An employee is allowed to check in and check out only their own record.
+        employee.sudo()._attendance_action_change(
+            self._check_in_out_geo(employee, latitude, longitude)
+        )
+        return self.action_refresh()
+
+    def _check_in_out_geo(self, employee, latitude, longitude):
+        company = employee.company_id or self.env.company
+        response = {'mode': 'systray'}
+        if not company.attendance_device_tracking:
+            return response
+        has_gps = coordinates_present(latitude, longitude)
+        ip_address, browser = self._check_in_out_client()
+        response.update({
+            'location': self._check_in_out_place(latitude, longitude) if has_gps else self.env._("Unknown"),
+            'latitude': latitude if has_gps else False,
+            'longitude': longitude if has_gps else False,
+            'ip_address': ip_address,
+            'browser': browser,
+        })
+        return response
+
+    def _check_in_out_client(self):
+        try:
+            from odoo.http import request
+            httprequest = request.httprequest
+        except RuntimeError:
+            return False, False
+        if httprequest is None:
+            return False, False
+        geoip = getattr(request, 'geoip', None)
+        ip_address = getattr(geoip, 'ip', False) or httprequest.remote_addr
+        browser = getattr(getattr(httprequest, 'user_agent', None), 'browser', False)
+        return ip_address, browser
+
+    def _check_in_out_place(self, latitude, longitude):
+        try:
+            from odoo.http import request
+            if request.httprequest is None:
+                return self.env._("Unknown")
+        except RuntimeError:
+            return self.env._("Unknown")
+        from odoo.addons.sygmetiv_attendance.controllers.main import _location_from_coordinates
+        try:
+            return _location_from_coordinates(latitude, longitude)
+        except Exception:
+            _logger.exception("Could not resolve the attendance check-in location")
+            return self.env._("Unknown")
 
     def _act(self, model, name, domain=None, context=None, view_mode='list,form'):
         return {

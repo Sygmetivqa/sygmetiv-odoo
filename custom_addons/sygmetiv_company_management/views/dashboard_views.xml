@@ -13,6 +13,7 @@
                     <field name="employee_id" invisible="1"/>
                     <field name="period_end" invisible="1"/>
                     <field name="name" invisible="1"/>
+                    <field name="attendance_device_tracking" invisible="1"/>
 
                     <div class="o_syg_dash_hero">
                         <div class="o_syg_dash_hero_copy">
@@ -24,6 +25,7 @@
                             </div>
                         </div>
                         <div class="o_syg_dash_hero_actions">
+                            <field name="attendance_checked_in" widget="syg_check_in_out" nolabel="1" readonly="1"/>
                             <div class="o_syg_period_pill">
                                 <i class="fa fa-calendar"/>
                                 <field name="period_start" widget="daterange" options="{'end_date_field': 'period_end'}" nolabel="1"/>
@@ -261,6 +263,7 @@
                     <field name="employee_id" invisible="1"/>
                     <field name="period_end" invisible="1"/>
                     <field name="name" invisible="1"/>
+                    <field name="attendance_device_tracking" invisible="1"/>
 
                     <div class="o_syg_dash_hero">
                         <div class="o_syg_dash_hero_copy o_syg_profile">
@@ -281,6 +284,7 @@
                             </div>
                         </div>
                         <div class="o_syg_dash_hero_actions">
+                            <field name="attendance_checked_in" widget="syg_check_in_out" nolabel="1" readonly="1"/>
                             <div class="o_syg_period_pill">
                                 <i class="fa fa-calendar"/>
                                 <field name="period_start" widget="daterange" options="{'end_date_field': 'period_end'}" nolabel="1"/>

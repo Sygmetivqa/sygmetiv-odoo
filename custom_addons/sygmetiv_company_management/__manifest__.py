@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Sygmetiv Company Management',
-    'version': '19.0.1.53.0',
+    'version': '19.0.1.54.0',
     'category': 'Human Resources',
     'summary': 'Employee dashboard, projects, timesheets, overtime, payroll and performance',
     'description': """
@@ -73,7 +73,9 @@ Unifies day-to-day company operations:
     'assets': {
         'web.assets_backend': [
             'sygmetiv_company_management/static/src/js/dashboard_graph.js',
+            'sygmetiv_company_management/static/src/js/check_in_out.js',
             'sygmetiv_company_management/static/src/xml/dashboard_graph.xml',
+            'sygmetiv_company_management/static/src/xml/check_in_out.xml',
             'sygmetiv_company_management/static/src/scss/dashboard.scss',
         ],
     },

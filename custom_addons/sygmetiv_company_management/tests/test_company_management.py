@@ -3,7 +3,7 @@
 from lxml import etree
 
 from odoo import Command, fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged, TransactionCase
 
 
@@ -317,3 +317,73 @@ class TestCompanyManagement(TransactionCase):
         self.assertFalse(menu.with_user(user)._filter_visible_menus())
         user.write({'group_ids': [Command.link(creation.id)]})
         self.assertEqual(menu.with_user(user)._filter_visible_menus(), menu)
+
+    def _attendance_user(self, login):
+        group = self.env.ref('sygmetiv_company_management.group_company_user')
+        user = self.env['res.users'].create({
+            'name': login,
+            'login': login,
+            'group_ids': [Command.set([group.id])],
+        })
+        employee = self.env['hr.employee'].search([('user_id', '=', user.id)], limit=1)
+        if not employee:
+            employee = self.env['hr.employee'].create({
+                'name': login,
+                'user_id': user.id,
+            })
+        dashboard = self.env['syg.workplace.dashboard'].with_user(user).create({
+            'employee_id': employee.id,
+            'period_start': fields.Date.today().replace(day=1),
+            'period_end': fields.Date.today(),
+        })
+        return user, employee, dashboard
+
+    def test_dashboard_check_in_and_check_out(self):
+        user, employee, dashboard = self._attendance_user('syg_dash_attendance')
+        self.assertFalse(user.has_group('hr_attendance.group_hr_attendance_officer'))
+        self.assertFalse(dashboard.attendance_checked_in)
+
+        action = dashboard.with_context(syg_dashboard='employee').action_check_in_out()
+        self.assertEqual(action['res_model'], 'syg.workplace.dashboard')
+        attendance = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee.id),
+            ('check_out', '=', False),
+        ])
+        self.assertEqual(len(attendance), 1)
+        self.assertEqual(attendance.in_mode, 'systray')
+        fresh = self.env['syg.workplace.dashboard'].browse(action['res_id'])
+        self.assertTrue(fresh.attendance_checked_in)
+        self.assertEqual(fresh.d_checked_in, 'Checked in')
+
+        dashboard.action_check_in_out()
+        attendance.invalidate_recordset()
+        self.assertTrue(attendance.check_out)
+        self.assertEqual(attendance.out_mode, 'systray')
+        dashboard.invalidate_recordset()
+        self.assertFalse(dashboard.attendance_checked_in)
+
+    def test_dashboard_check_in_uses_gps_and_geofence(self):
+        _user, employee, dashboard = self._attendance_user('syg_dash_geofence')
+        office = self.env['syg.attendance.geofence'].create({
+            'name': 'Dashboard Office',
+            'latitude': 25.285447,
+            'longitude': 51.531040,
+            'radius': 200,
+            'employee_ids': [Command.link(employee.id)],
+        })
+        self.env.company.attendance_device_tracking = True
+        self.env.company.syg_attendance_geofence_policy = 'block'
+        with self.assertRaises(UserError):
+            dashboard.action_check_in_out()
+        self.assertFalse(self.env['hr.attendance'].search_count([
+            ('employee_id', '=', employee.id),
+        ]))
+
+        dashboard.action_check_in_out(latitude=25.286000, longitude=51.531040)
+        attendance = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee.id),
+            ('check_out', '=', False),
+        ])
+        self.assertEqual(attendance.syg_in_geofence_state, 'inside')
+        self.assertEqual(attendance.syg_in_geofence_id, office)
+        self.assertTrue(dashboard.attendance_checked_in)
