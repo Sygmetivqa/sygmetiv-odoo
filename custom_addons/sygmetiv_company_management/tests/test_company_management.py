@@ -110,33 +110,106 @@ class TestCompanyManagement(TransactionCase):
                 'project_id': project.id,
                 'syg_task_type_id': meeting.id,
             })
+        presenter_employee = self.env['hr.employee'].create({'name': 'Demo Presenter'})
         attending = self.env['project.task'].create({
             'name': 'Sit in on the demo',
             'project_id': project.id,
             'syg_task_type_id': meeting.id,
-            'syg_attendee_ids': [Command.set(employee.ids)],
-            'syg_role_type_id': attendee.id,
-            'syg_presentation_time': 2.0,
+            'syg_attendee_line_ids': [
+                Command.create({
+                    'employee_id': employee.id,
+                    'role_type_id': attendee.id,
+                    'presentation_time': 2.0,
+                }),
+                Command.create({
+                    'employee_id': presenter_employee.id,
+                    'role_type_id': presenter.id,
+                    'presentation_time': 1.5,
+                }),
+            ],
         })
-        self.assertEqual(attending.syg_presentation_time, 0.0)
+        listener_line = attending.syg_attendee_line_ids.filtered(
+            lambda line: line.employee_id.id == employee.id
+        )
+        trainer_line = attending.syg_attendee_line_ids.filtered(
+            lambda line: line.employee_id.id == presenter_employee.id
+        )
+        self.assertEqual(listener_line.presentation_time, 0.0)
+        self.assertEqual(trainer_line.presentation_time, 1.5)
         request = self.env['syg.task.request'].create({
             'name': 'Training session',
             'employee_id': employee.id,
             'project_id': project.id,
             'syg_task_type_id': meeting.id,
-            'syg_attendee_ids': [Command.set(employee.ids)],
-            'syg_role_type_id': presenter.id,
+            'syg_attendee_line_ids': [Command.create({
+                'employee_id': employee.id,
+                'role_type_id': presenter.id,
+            })],
             'description': '<p>Agenda for the session</p>',
         })
-        self.assertFalse(request.syg_presentation_time)
-        request.syg_presentation_time = 1.0
+        self.assertFalse(request.syg_attendee_line_ids.presentation_time)
+        request.syg_attendee_line_ids.presentation_time = 1.0
         request.action_submit()
         request.action_create_task()
         task = request.task_id
-        self.assertEqual(task.syg_role_type_id, presenter)
-        self.assertEqual(task.syg_attendee_ids, employee)
-        self.assertEqual(task.syg_presentation_time, 1.0)
+        self.assertEqual(task.syg_attendee_line_ids.role_type_id, presenter)
+        self.assertEqual(task.syg_attendee_line_ids.employee_id.ids, employee.ids)
+        self.assertEqual(task.syg_attendee_line_ids.presentation_time, 1.0)
         self.assertIn('Agenda', task.description or '')
+
+    def test_attendee_can_select_another_employee_as_assignee(self):
+        group = self.env.ref('sygmetiv_company_management.group_company_user')
+        project_user = self.env.ref('project.group_project_user')
+        user = self.env['res.users'].create({
+            'name': 'Attendee Host',
+            'login': 'syg_attendee_host',
+            'group_ids': [Command.set([group.id, project_user.id])],
+        })
+        coworker_user = self.env['res.users'].create({
+            'name': 'Attendee Coworker',
+            'login': 'syg_attendee_coworker',
+            'group_ids': [Command.set([group.id, project_user.id])],
+        })
+        host = self.env['hr.employee'].search([('user_id', '=', user.id)], limit=1)
+        coworker = self.env['hr.employee'].search([('user_id', '=', coworker_user.id)], limit=1)
+        if not host:
+            host = self.env['hr.employee'].create({'name': 'Attendee Host', 'user_id': user.id})
+        if not coworker:
+            coworker = self.env['hr.employee'].create({
+                'name': 'Attendee Coworker',
+                'user_id': coworker_user.id,
+            })
+        visible = self.env['hr.employee.public'].with_user(user).search([
+            ('id', 'in', (host | coworker).ids),
+        ])
+        self.assertEqual(set(visible.ids), set((host | coworker).ids))
+        self.assertNotIn(
+            coworker,
+            self.env['hr.employee'].with_user(user).search([('id', '=', coworker.id)]),
+        )
+        meeting = self.env['syg.task.type'].create({'name': 'Team Training', 'is_meeting': True})
+        listener = self.env['syg.role.type'].create({'name': 'Participant', 'requires_presentation': False})
+        task = self.env['project.task'].with_user(user).create({
+            'name': 'Altayeb training',
+            'project_id': self._create_project('Attendee Project').id,
+            'syg_task_type_id': meeting.id,
+            'syg_attendee_line_ids': [
+                Command.create({
+                    'employee_id': host.id,
+                    'role_type_id': listener.id,
+                }),
+                Command.create({
+                    'employee_id': coworker.id,
+                    'role_type_id': listener.id,
+                }),
+            ],
+        })
+        self.assertEqual(set(task.syg_attendee_line_ids.employee_id.ids), set((host | coworker).ids))
+        self.assertIn(coworker_user, task.user_ids)
+        self.assertIn(user, task.user_ids)
+        self.assertIn(task, self.env['project.task'].with_user(coworker_user).search([
+            ('id', '=', task.id),
+        ]))
 
     def test_employee_user_sees_own_hr_documents(self):
         group = self.env.ref('sygmetiv_company_management.group_company_user')

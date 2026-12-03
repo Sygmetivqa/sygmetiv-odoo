@@ -233,20 +233,28 @@
     <!--
         Standard apps also grant broad group rules. Those combine with OR, so an
         employee rule alone cannot hide other people's rows. These global rules
-        AND that result: company employees see their own rows, managers see all,
-        and users outside Company Management are unchanged.
+        AND that result: company employees see coworkers in the public directory
+        so they can pick attendees and assignees, private employee records stay
+        limited to their own, managers see all, and users outside Company
+        Management are unchanged.
     -->
     <record id="rule_syg_employee_public_scope" model="ir.rule">
         <field name="name">Sygmetiv: employee directory scope</field>
         <field name="model_id" ref="hr.model_hr_employee_public"/>
         <field name="global" eval="True"/>
-        <field name="domain_force">(user.has_group('sygmetiv_company_management.group_company_manager') or not user.has_group('sygmetiv_company_management.group_company_user')) and [(1, '=', 1)] or [('user_id', '=', user.id)]</field>
+        <field name="domain_force">(user.has_group('sygmetiv_company_management.group_company_manager') or not user.has_group('sygmetiv_company_management.group_company_user')) and [(1, '=', 1)] or ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
     <record id="rule_syg_task_scope" model="ir.rule">
         <field name="name">Sygmetiv: task scope</field>
         <field name="model_id" ref="project.model_project_task"/>
         <field name="global" eval="True"/>
-        <field name="domain_force">(user.has_group('sygmetiv_company_management.group_company_manager') or not user.has_group('sygmetiv_company_management.group_company_user')) and [(1, '=', 1)] or ['|', '|', ('user_ids', 'in', user.id), ('create_uid', '=', user.id), ('syg_task_request_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="domain_force">(user.has_group('sygmetiv_company_management.group_company_manager') or not user.has_group('sygmetiv_company_management.group_company_user')) and [(1, '=', 1)] or ['|', '|', '|', ('user_ids', 'in', user.id), ('create_uid', '=', user.id), ('syg_task_request_id.employee_id.user_id', '=', user.id), ('syg_attendee_line_ids.employee_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_syg_meeting_attendee_scope" model="ir.rule">
+        <field name="name">Sygmetiv: meeting attendee scope</field>
+        <field name="model_id" ref="model_syg_meeting_attendee"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">(user.has_group('sygmetiv_company_management.group_company_manager') or not user.has_group('sygmetiv_company_management.group_company_user')) and [(1, '=', 1)] or ['|', '|', '|', '|', ('request_id.employee_id.user_id', '=', user.id), ('task_id.create_uid', '=', user.id), ('task_id.user_ids', 'in', user.id), ('task_id.syg_task_request_id.employee_id.user_id', '=', user.id), ('task_id.syg_attendee_line_ids.employee_id.user_id', '=', user.id)]</field>
     </record>
     <record id="rule_syg_task_manager" model="ir.rule">
         <field name="name">Sygmetiv: manager tasks</field>

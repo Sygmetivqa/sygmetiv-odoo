@@ -21,12 +21,11 @@ class SygTaskRequest(models.Model):
     )
     user_id = fields.Many2one(related='employee_id.user_id', store=True)
     project_id = fields.Many2one('project.project', tracking=True)
-    syg_attendee_ids = fields.Many2many(
-        'hr.employee',
-        'syg_task_request_attendee_rel',
+    syg_attendee_line_ids = fields.One2many(
+        'syg.meeting.attendee',
         'request_id',
-        'employee_id',
         string="Attendees",
+        copy=True,
     )
     partner_id = fields.Many2one(
         'res.partner',
@@ -71,10 +70,12 @@ class SygTaskRequest(models.Model):
 
     @api.onchange('syg_task_type_id')
     def _onchange_syg_task_type_meeting(self):
-        if self.syg_task_type_id.is_meeting and self.employee_id and not self.syg_attendee_ids:
-            self.syg_attendee_ids = self.employee_id
+        if self.syg_task_type_id.is_meeting and self.employee_id and not self.syg_attendee_line_ids:
+            self.syg_attendee_line_ids = [Command.create({
+                'employee_id': self.employee_id.id,
+            })]
 
-    @api.constrains('syg_task_type_id', 'syg_attendee_ids', 'syg_role_type_id')
+    @api.constrains('syg_task_type_id', 'syg_attendee_line_ids')
     def _check_syg_meeting_details(self):
         self._check_syg_meeting_values()
 
@@ -127,9 +128,14 @@ class SygTaskRequest(models.Model):
                 'description': rec.description or False,
                 'date_deadline': rec.deadline or rec.planned_date,
                 'syg_task_type_id': rec.syg_task_type_id.id,
-                'syg_attendee_ids': [Command.set(rec.syg_attendee_ids.ids)],
-                'syg_role_type_id': rec.syg_role_type_id.id,
-                'syg_presentation_time': rec.syg_presentation_time,
+                'syg_attendee_line_ids': [
+                    Command.create({
+                        'employee_id': line.employee_id.id,
+                        'role_type_id': line.role_type_id.id,
+                        'presentation_time': line.presentation_time,
+                    })
+                    for line in rec.syg_attendee_line_ids
+                ],
                 'partner_id': rec.partner_id.id,
                 'syg_vendor_id': rec.vendor_id.id,
                 'syg_task_request_id': rec.id,
